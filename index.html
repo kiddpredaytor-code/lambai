@@ -29,13 +29,26 @@
             50% { transform: scale(1.05); }
             100% { transform: scale(1); }
         }
+        .scroll-custom::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-custom::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .scroll-custom::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        .scroll-custom::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect } = React;
+        const { useState, useEffect, useRef } = React;
 
         // --- DATA SOURCE ---
         const rawDataABCD = [
@@ -74,7 +87,7 @@
         const rawDataTF = [
             {
                 id: 31, type: 'tf', 
-                q: "Đọc đoạn tư liệu sau đây: \"Tháng 1/1946, Chủ tịch Hồ Chí Minh nhân danh Chính phủ nước Việt Nam Dân chủ Cộng hòa đã gửi thư đến Chủ tịch Đại hội đồng Liên Hợp Quốc bày tỏ nguyện vọng Việt Nam gia nhập Liên Hợp Quốc...\"",
+                q: "Đọc đoạn tư liệu sau đây: \"Tháng 1/1946, Chủ tịch Hồ Chí Minh nhân danh Chính phủ nước Việt Nam Dân chủ Cộng hòa đã gửi thư đến Chủ tịch Đại hội đồng Liên Hợp Quốc bày tỏ nguyện vọng Việt Nam gia nhập Liên Hợp Quốc. Trải qua thăng trầm lịch sử, ngày 20/9/1977, Việt Nam chính thức trở thành thành viên thứ 149 của Liên hợp quốc. Kể từ đó, Việt Nam luôn là một đối tác tin cậy, là thành viên tích cực và có nhiều đóng góp quan trọng vào thực hiện các sứ mệnh của Liên hợp quốc.\"",
                 subQuestions: [
                     { t: "Việc gia nhập Liên hợp quốc là mốc đánh dấu bước ngoặt trong hoạt động ngoại giao đa phương của Việt Nam.", ans: true },
                     { t: "Từ đây Việt Nam đã trở thành một thành viên của Hội đồng Bảo an của Liên Hợp Quốc.", ans: false },
@@ -84,7 +97,7 @@
             },
             {
                 id: 32, type: 'tf',
-                q: "Cho đoạn tư liệu về Đại hội VI (12/1986) đến Đại hội VII (7/1991): \"Việt Nam muốn là bạn của tất cả các nước...\"",
+                q: "Cho đoạn tư liệu: \"Trong khoảng thời gian giữa hai kỳ đại hội của Đảng Cộng sản Việt Nam (từ Đại hội VI tháng 12 năm 1986 đến Đại hội VII tháng 7 năm 1991), đường lối đối ngoại rộng mở, đa phương hóa, đa dạng hóa dần dần hình thành. Nhất là sau khi quân đội Việt Nam rút toàn bộ khỏi Campuchia (tháng 9 năm 1989) thì những vướng mắc trong quan hệ với các nước ASEAN, Trung Quốc, Hoa Kỳ, EU... dần dần được tháo gỡ. Tại Đại hội Đảng lần thứ VII, Đáng Cộng sản Việt Nam trịnh trọng tuyên bố: “Việt Nam muốn là bạn của tất cả các nước trong cộng đồng thế giới, phấn đấu vì hòa bình, độc lập và phát triển”. Đây chính là lần thứ ba Việt Nam hội nhập quốc tế trong điều kiện chiến tranh lạnh đã kết thúc, trật tự hai cực không còn\".",
                 subQuestions: [
                     { t: "Việt Nam đề ra chủ trương “muốn là bạn của tất cả các nước trong cộng đồng thể giới” trong bối cảnh Trật tự hai cực I-an-ta sụp đổ hoàn toàn.", ans: true },
                     { t: "Nguyên tắc hòa bình, hữu nghị, bình đẳng và hợp tác trong chủ trương đối ngoại của Việt Nam được bắt đầu đề ra từ Đại hội lần thứ VI của Đảng.", ans: true },
@@ -94,7 +107,7 @@
             },
             {
                 id: 33, type: 'tf',
-                q: "Đọc đoạn tư liệu về Nghị quyết 24 (9/1975): \"Tích cực tranh thủ điều kiện quốc tế thuận lợi đề nhanh chóng xây dựng cơ sở vật chất kĩ thuật của chủ nghĩa xã hội...\"",
+                q: "Đọc đoạn tư liệu về Nghị quyết 24 (9/1975): \"Tích cực tranh thủ điều kiện quốc tế thuận lợi đề nhanh chóng xây dựng cơ sở vật chất kĩ thuật của chủ nghĩa xã hội đồng thời cùng cố quốc phòng an ninh, phát hụy tác dụng của Đảng và Nhà nước trong công cuộc đấu tranh chung của nhân dân thể giới vì hòa bình, độc lập dân tộc và chủ nghĩa xã hội. Tăng cường đoàn kết với Lào và Cam-pu-chia, thực hiện hợp tác lâu dài, giúp đỡ lẫn nhau, làm cho ba nước Đông Dương trở thành lực lượng vững chắc của cách mạng và hòa bình ở Đông Nam Á. Củng cố và tăng cường quan hệ hợp tác giữa Việt Nam và các nước xã hội chủ nghĩa anh em. Xây dựng quan hệ hữu nghị giữa nước ta và các nước trên thế giới thứ ba, cùng các nước khác trên cơ sở năm nguyên tắc chung sống hòa bình\".",
                 subQuestions: [
                     { t: "Trong giai đoạn 1975-1985, Việt Nam đã tích cực củng cố quốc phòng an ninh không để diễn ra chiến tranh trên lãnh thổ đất nước.", ans: false },
                     { t: "Bài học kinh nghiệm cho Việt Nam trong hoạt động đối ngoại là phải tích cực, chủ động hội nhập quốc tế để nâng cao vị thế.", ans: true },
@@ -104,7 +117,7 @@
             },
             {
                 id: 34, type: 'tf',
-                q: "Đọc đoạn tư liệu về Đổi Mới: \"Điều đó càng chứng tỏ đường lối đổi mới đúng đắn của Đảng và Nhà nước ta hơn 20 năm qua...\"",
+                q: "Đọc đoạn tư liệu về Đổi Mới: \"Điều đó càng chứng tỏ đường lối đổi mới đúng đắn của Đảng và Nhà nước ta hơn 20 năm qua tạo ra cho nước ta một sự thay đổi cơ bản và toàn diện, làm cho vị thế và tự tin nước ta tăng lên nhiều. Đó cũng là kết quả trực tiếp của đường lối đối ngoại độc lập, tự chủ, hòa bình, hợp tác và phát triển, chính sách đối ngoại mỏ, đa phương hóa, đa dạng hóa các quan hệ quốc tế và chủ động, tích cực hội nhập kinh tế quốc tế\".",
                 subQuestions: [
                     { t: "Sự thay đổi toàn diện của Việt Nam sau năm 1986 chủ yếu là do Đảng đã đề ra đường lối đúng đắn trong cuộc cách mạng vô sản.", ans: false },
                     { t: "Do thực hiện đường lối đối ngoại độc lập với đường lối đổi mới nên Việt Nam đã mở rộng, đa dạng hóa, đa phương hóa các quan hệ quốc tế.", ans: false },
@@ -114,7 +127,7 @@
             },
             {
                 id: 35, type: 'tf',
-                q: "Cho đoạn tư liệu về năm 1911: \"Ngày 5-6-1911, trên con tàu Admiral Latouche-Tréville, từ cảng Sài Gòn, Nguyễn Tất Thành đã rời Tổ quốc...\"",
+                q: "Cho đoạn tư liệu về năm 1911: \"Ngày 5-6-1911, trên con tàu Admiral Latouche-Tréville, từ cảng Sài Gòn, Nguyễn Tất Thành đã rời Tổ quốc, bắt đầu cuộc hành trình tìm con đường giải phóng dân tộc, giải phóng đất nước. Trên suốt chặng đường bôn ba, gian khổ ấy, chàng thanh niên Việt Nam yêu nước Nguyễn Tất Thành, nhà hoạt động quốc tế xuất sắc Nguyễn Ái Quốc đã đến với chủ nghĩa Mác - Lê-nin, tìm ra con đường giải phóng cho dân tộc. Người đã rút ra kết luận: “Muốn cứu nước và giải phóng dân tộc không có con đường nào khác con đường cách mạng vô sản”. Tiếp thu và vận dụng sáng tạo chủ nghĩa Mác - Lê-nin, Người đã dần xây dựng được một hệ thống lý luận về cách mạng giải phóng dân tộc phù hợp với thực tiễn Việt Nam và tích cực chuẩn bị mọi mặt cho sự ra đời của một chính đảng cách mạng ở Việt Nam\".",
                 subQuestions: [
                     { t: "Năm 1911, Nguyễn Ái Quốc bắt đầu thực hiện quá trình ra đi tìm đường cứu nước giải phóng đồng bào.", ans: true },
                     { t: "Điểm tương đồng trong hoạt động cứu nước của Nguyễn Ái Quốc với các bậc tiền bối đi trước đều là nhận thức được hạn chế của khuynh hướng tư sản.", ans: false },
@@ -124,7 +137,28 @@
             },
             {
                 id: 36, type: 'tf',
-                q: "Cho thông tin về giai đoạn 1917-1925: Nguyễn Ái Quốc tham gia Đảng Xã hội Pháp, thành lập Hội Liên hiệp các dân tộc bị áp bức...",
+                q: (
+                    <div>
+                        <p className="mb-2">Cho những thông tin trong bảng sau đây:</p>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs md:text-sm border border-gray-300 mb-2">
+                                <thead className="bg-gray-100">
+                                    <tr>
+                                        <th className="border p-2">Thời gian</th>
+                                        <th className="border p-2">Sự kiện</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td className="border p-2">1917-1920</td><td className="border p-2">Nguyễn Ái Quốc tham gia hoạt động trong Đảng Xã hội Pháp.</td></tr>
+                                    <tr><td className="border p-2">Năm 1920</td><td className="border p-2">Nguyễn Ái Quốc tham gia sáng lập Đảng Cộng sản Pháp và bỏ phiếu tán thành việc gia nhập Quốc tế Cộng sản.</td></tr>
+                                    <tr><td className="border p-2">Năm 1921</td><td className="border p-2">Nguyễn Ái Quốc tham gia thành lập Hội Liên hiệp thuộc địa.</td></tr>
+                                    <tr><td className="border p-2">Tháng 6/1923</td><td className="border p-2">Nguyễn Ái Quốc từ Pháp đến Liên Xô, tích cực tham gia các hội nghị, đại hội của Quốc tế Cộng sản.</td></tr>
+                                    <tr><td className="border p-2">Tháng 7/1925</td><td className="border p-2">Nguyễn Ái Quốc tham gia thành lập Hội Liên hiệp các dân tộc bị áp bức ở Á Đông.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ),
                 subQuestions: [
                     { t: "Bảng thông tin trên đề cập đến hoạt động đối ngoại của Nguyễn Ái Quốc trong những năm 20 của thế kỉ XX.", ans: true },
                     { t: "Nguyễn Ái Quốc đã đứng trên lập trường của chiến sĩ cộng sản khi tham gia hoạt động trong Đảng Xã hội Pháp.", ans: false },
@@ -134,7 +168,28 @@
             },
             {
                 id: 37, type: 'tf',
-                q: "Cho bảng niên biểu: 1918-1920 (Đảng XH Pháp), 1920 (Sáng lập ĐCS Pháp), 1921 (Hội Liên hiệp thuộc địa), 1923 (Liên Xô)...",
+                q: (
+                    <div>
+                        <p className="mb-2">Cho bảng niên biểu một số sự kiện về hoạt động đối ngoại của Nguyễn Ái Quốc:</p>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs md:text-sm border border-gray-300 mb-2">
+                                <thead className="bg-gray-100">
+                                    <tr>
+                                        <th className="border p-2">Thời gian</th>
+                                        <th className="border p-2">Sự kiện</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td className="border p-2">1918 - 1920</td><td className="border p-2">Nguyễn Ái Quốc tham gia hoạt động trong Đảng Xã hội Pháp</td></tr>
+                                    <tr><td className="border p-2">1920</td><td className="border p-2">Nguyễn Ái Quốc tham gia sáng lập Đảng Cộng sản Pháp và bỏ phiếu tán thành việc gia nhập Quốc tế Cộng sản</td></tr>
+                                    <tr><td className="border p-2">1921</td><td className="border p-2">Nguyễn Ái Quốc tham gia thành lập Hội Liên hiệp các dân tộc thuộc địa</td></tr>
+                                    <tr><td className="border p-2">6/1923</td><td className="border p-2">Nguyễn Ái Quốc từ Pháp đến Liên Xô, tích cực tham gia các hội nghị, đại hội của Quốc tế Cộng sản.</td></tr>
+                                    <tr><td className="border p-2">7/1925</td><td className="border p-2">Nguyễn Ái Quốc tham gia thành lập Hội Liên hiệp các dân tộc bị áp bức ở Á Đông</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ),
                 subQuestions: [
                     { t: "Nguyễn Ái Quốc đã chuẩn bị về tư tưởng, chính trị và tổ chức cho sự ra đời của Đảng Cộng sản Việt Nam.", ans: true },
                     { t: "Nguyễn Ái Quốc đã chính thức xác lập và củng cố mối quan hệ giữa cách mạng Việt Nam với cách mạng thế giới.", ans: true },
@@ -144,7 +199,7 @@
             },
             {
                 id: 38, type: 'tf',
-                q: "Đọc đoạn tư liệu về hành trình cứu nước: \"Người quyết định tìm một hướng đi mới, chưa ai làm, đó là sang phương Tây, vào tận “sào huyệt của kẻ thù”...\"",
+                q: "Đọc đoạn tư liệu về hành trình cứu nước: \"Trước cảnh giang sơn chìm đắm trong nỗi nhục mất nước, người thanh niên Nguyễn Tất Thành vừa bước qua tuổi 21 đã ra đi tìm đường cứu nước với hành trang duy nhất là lòng yêu nước, thương dân vô hạn và hoài bão cứu nước, cứu dân. Người quyết định tìm một hướng đi mới, chưa ai làm, đó là sang phương Tây, vào tận “sào huyệt của kẻ thù” để tìm đường cứu nước. Sự sáng tạo đầu tiên trong hành trình đó đã chứng tỏ bản lĩnh, trí tuệ, nhãn quan chính trị sắc bén, đổi mới trong con người Hồ Chí Minh và chuyến đi kéo dài hơn 30 năm của Nguyễn Tất Thành trở thành một trong những cuộc hành trình kỳ lạ, vĩ đại trong lịch sử dân tộc\".",
                 subQuestions: [
                     { t: "Nguyễn Ái Quốc ra đi tìm đường cứu nước khi Việt Nam vừa mới bị thực dân Pháp xâm lược.", ans: false },
                     { t: "Động lực lớn nhất đưa Nguyễn Ái Quốc đến với Chủ nghĩa Mác-Lênin là lòng yêu nước.", ans: true },
@@ -172,12 +227,32 @@
             const [questions, setQuestions] = useState([]);
             const [currentIndex, setCurrentIndex] = useState(0);
             const [score, setScore] = useState(0);
+            const [history, setHistory] = useState([]); // Stores result of first attempt for each question
+            const [timeLeft, setTimeLeft] = useState(45 * 60);
+
+            useEffect(() => {
+                let timer;
+                if (gameState === 'playing' && timeLeft > 0) {
+                    timer = setInterval(() => {
+                        setTimeLeft(prev => {
+                            if (prev <= 1) {
+                                handleFinish();
+                                return 0;
+                            }
+                            return prev - 1;
+                        });
+                    }, 1000);
+                }
+                return () => clearInterval(timer);
+            }, [gameState, timeLeft]);
 
             const startQuiz = () => {
                 const combined = [...rawDataABCD, ...rawDataTF];
                 setQuestions(shuffleArray(combined));
                 setCurrentIndex(0);
                 setScore(0);
+                setHistory([]);
+                setTimeLeft(45 * 60);
                 setGameState('playing');
             };
 
@@ -189,27 +264,51 @@
                 setGameState('result');
             };
 
+            const handleRecordAttempt = (qId, isCorrect, userDetails) => {
+                // Only record if not already recorded for this question ID in this session
+                // Since questions are shuffled, we check by ID or just push since we go sequentially
+                setHistory(prev => [...prev, {
+                    questionId: qId,
+                    isCorrect: isCorrect,
+                    details: userDetails,
+                    questionData: questions[currentIndex]
+                }]);
+            };
+
+            const formatTime = (seconds) => {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            };
+
             return (
-                <div className="min-h-screen flex flex-col items-center justify-center p-4">
-                    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col">
+                <div className="min-h-screen flex flex-col items-center justify-center p-2 md:p-4">
+                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col">
                         
                         {/* Header */}
-                        <div className="bg-blue-600 p-4 text-white flex justify-between items-center">
-                            <h1 className="font-bold text-lg md:text-xl"><i className="fas fa-history mr-2"></i> Lịch Sử 12 - Giữa Kì 2</h1>
+                        <div className="bg-blue-600 p-4 text-white flex justify-between items-center sticky top-0 z-10 shadow-md">
+                            <h1 className="font-bold text-base md:text-xl truncate flex-1 mr-2"><i className="fas fa-history mr-2"></i> Lịch Sử 12</h1>
+                            
                             {gameState === 'playing' && (
-                                <span className="text-sm bg-blue-700 px-3 py-1 rounded-full">
-                                    Câu {currentIndex + 1}/{questions.length}
-                                </span>
+                                <div className="flex items-center space-x-3">
+                                    <div className={`px-3 py-1 rounded-full font-mono font-bold ${timeLeft < 300 ? 'bg-red-500 animate-pulse' : 'bg-blue-800'}`}>
+                                        <i className="fas fa-clock mr-1"></i> {formatTime(timeLeft)}
+                                    </div>
+                                    <span className="text-sm bg-blue-700 px-3 py-1 rounded-full whitespace-nowrap">
+                                        Câu {currentIndex + 1}/{questions.length}
+                                    </span>
+                                </div>
                             )}
                         </div>
 
                         {/* Content Body */}
-                        <div className="flex-1 p-6 flex flex-col">
+                        <div className="flex-1 p-4 md:p-6 flex flex-col overflow-y-auto">
                             {gameState === 'start' && <StartScreen onStart={startQuiz} />}
                             {gameState === 'playing' && (
                                 <QuizGame 
                                     question={questions[currentIndex]} 
                                     totalQuestions={questions.length}
+                                    onRecordAttempt={handleRecordAttempt}
                                     onCorrect={() => {
                                         if (currentIndex < questions.length - 1) {
                                             setCurrentIndex(prev => prev + 1);
@@ -224,6 +323,7 @@
                                 <ResultScreen 
                                     score={score} 
                                     total={questions.length} 
+                                    history={history}
                                     onRestart={handleRestart} 
                                 />
                             )}
@@ -238,19 +338,20 @@
 
         function StartScreen({ onStart }) {
             return (
-                <div className="flex flex-col items-center justify-center h-full text-center space-y-6 fade-in">
-                    <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-4xl mb-4">
+                <div className="flex flex-col items-center justify-center h-full text-center space-y-6 fade-in py-10">
+                    <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-4xl mb-4 shadow-inner">
                         <i className="fas fa-book-open"></i>
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-800">Sẵn Sàng Ôn Tập?</h2>
-                    <p className="text-gray-600 max-w-md">
-                        Bộ câu hỏi bao gồm trắc nghiệm ABCD và Đúng/Sai.
-                        Bạn cần trả lời đúng để chuyển sang câu tiếp theo.
-                        Thứ tự câu hỏi sẽ được đảo ngẫu nhiên mỗi lần thi.
-                    </p>
+                    <h2 className="text-3xl font-bold text-gray-800">Ôn Tập Giữa Kì 2</h2>
+                    <div className="text-gray-600 max-w-md space-y-2 bg-gray-50 p-6 rounded-xl border border-gray-200">
+                        <p className="flex items-center"><i className="fas fa-check text-green-500 mr-2 w-5"></i> 38 Câu hỏi (Trắc nghiệm & Đúng/Sai)</p>
+                        <p className="flex items-center"><i className="fas fa-clock text-blue-500 mr-2 w-5"></i> Thời gian: 45 phút</p>
+                        <p className="flex items-center"><i className="fas fa-random text-purple-500 mr-2 w-5"></i> Câu hỏi đảo ngẫu nhiên</p>
+                        <p className="flex items-center"><i className="fas fa-graduation-cap text-orange-500 mr-2 w-5"></i> Chế độ học: Làm đúng mới qua câu</p>
+                    </div>
                     <button 
                         onClick={onStart}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95"
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 text-lg"
                     >
                         Bắt Đầu Làm Bài
                     </button>
@@ -258,7 +359,7 @@
             );
         }
 
-        function ResultScreen({ score, total, onRestart }) {
+        function ResultScreen({ score, total, history, onRestart }) {
             const percentage = Math.round((score / total) * 100);
             let message = "";
             let color = "";
@@ -269,77 +370,100 @@
             else { message = "Cần Cố Gắng Hơn"; color = "text-red-600"; }
 
             return (
-                <div className="flex flex-col items-center justify-center h-full text-center space-y-6 fade-in">
-                    <h2 className={`text-3xl font-bold ${color}`}>{message}</h2>
-                    
-                    <div className="relative w-40 h-40">
-                        <svg className="w-full h-full" viewBox="0 0 36 36">
-                            <path
-                                className="text-gray-200"
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                            />
-                            <path
-                                className={`${percentage >= 50 ? 'text-blue-500' : 'text-red-500'}`}
-                                strokeDasharray={`${percentage}, 100`}
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                            />
-                        </svg>
-                        <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center text-gray-700">
-                            <span className="text-3xl font-bold">{score}/{total}</span>
-                            <span className="text-xs">Đúng lần đầu</span>
+                <div className="flex flex-col h-full fade-in">
+                    <div className="flex flex-col items-center text-center space-y-4 mb-8">
+                        <h2 className={`text-3xl font-bold ${color}`}>{message}</h2>
+                        
+                        <div className="relative w-32 h-32">
+                            <svg className="w-full h-full" viewBox="0 0 36 36">
+                                <path className="text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="4" />
+                                <path className={`${percentage >= 50 ? 'text-blue-500' : 'text-red-500'}`} strokeDasharray={`${percentage}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="4" />
+                            </svg>
+                            <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center text-gray-700">
+                                <span className="text-2xl font-bold">{score}/{total}</span>
+                                <span className="text-[10px]">Đúng lần đầu</span>
+                            </div>
                         </div>
+
+                        <button onClick={onRestart} className="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-6 rounded-full shadow-lg transition text-sm">
+                            <i className="fas fa-redo mr-2"></i> Làm Lại Bài Thi
+                        </button>
                     </div>
 
-                    <p className="text-gray-600">
-                        Bạn đã hoàn thành bài kiểm tra. Hãy ôn lại những phần chưa vững nhé!
-                    </p>
-
-                    <button 
-                        onClick={onRestart}
-                        className="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition"
-                    >
-                        Làm Lại
-                    </button>
+                    <div className="border-t pt-4 flex-1 overflow-hidden flex flex-col">
+                        <h3 className="text-lg font-bold text-gray-700 mb-3"><i className="fas fa-list-alt mr-2"></i> Chi Tiết Kết Quả</h3>
+                        <div className="overflow-y-auto pr-2 space-y-3 flex-1 scroll-custom pb-4">
+                            {history.map((item, idx) => (
+                                <div key={idx} className={`p-4 rounded-lg border-l-4 ${item.isCorrect ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'} shadow-sm`}>
+                                    <div className="flex justify-between items-start mb-2">
+                                        <span className={`font-bold text-sm px-2 py-0.5 rounded ${item.isCorrect ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>
+                                            Câu {idx + 1}
+                                        </span>
+                                        <span className="text-xs text-gray-500">{item.questionData.type === 'abcd' ? 'Trắc nghiệm' : 'Đúng/Sai'}</span>
+                                    </div>
+                                    <div className="text-sm font-medium text-gray-800 mb-2">{item.questionData.q}</div>
+                                    
+                                    {!item.isCorrect && (
+                                        <div className="text-xs bg-white p-2 rounded border border-gray-200 mt-2">
+                                            {item.questionData.type === 'abcd' ? (
+                                                <>
+                                                    <p className="text-red-600 mb-1"><span className="font-bold">Bạn chọn:</span> {item.questionData.options[item.details]}</p>
+                                                    <p className="text-green-600"><span className="font-bold">Đáp án đúng:</span> {item.questionData.options[item.questionData.correct]}</p>
+                                                </>
+                                            ) : (
+                                                <div className="grid grid-cols-1 gap-1">
+                                                    <p className="font-bold text-gray-500 mb-1">Kết quả lần đầu:</p>
+                                                    {item.questionData.subQuestions.map((sq, sqIdx) => {
+                                                        const userAns = item.details[sqIdx];
+                                                        const isRight = userAns === sq.ans;
+                                                        return (
+                                                            <div key={sqIdx} className="flex justify-between items-center border-b border-dashed border-gray-200 pb-1 last:border-0">
+                                                                <span className="truncate pr-2 w-3/4">{sq.t}</span>
+                                                                <span className={isRight ? 'text-green-600 font-bold' : 'text-red-600 font-bold'}>
+                                                                    {userAns === null ? '...' : (userAns ? 'Đ' : 'S')} 
+                                                                    { !isRight && <span className="text-gray-400 text-[10px] ml-1">({sq.ans ? 'Đ' : 'S'})</span> }
+                                                                </span>
+                                                            </div>
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             );
         }
 
-        function QuizGame({ question, totalQuestions, onCorrect, incrementScore }) {
-            // Reset state when question changes
-            // Using a key on the component in the parent would be cleaner, but this works
+        function QuizGame({ question, totalQuestions, onCorrect, incrementScore, onRecordAttempt }) {
             return (
                 <div key={question.id} className="fade-in flex flex-col h-full">
                     <div className="mb-4">
                         <span className="inline-block px-3 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-md mb-2">
                             {question.type === 'abcd' ? 'Trắc Nghiệm' : 'Đúng / Sai'}
                         </span>
-                        <h3 className="text-lg md:text-xl font-medium text-gray-800 leading-relaxed">
+                        <div className="text-base md:text-lg font-medium text-gray-800 leading-relaxed">
                             {question.q}
-                        </h3>
+                        </div>
                     </div>
 
                     <div className="flex-1">
                         {question.type === 'abcd' ? (
                             <QuestionABCD 
                                 data={question} 
-                                onCorrect={() => {
-                                    onCorrect();
-                                }}
-                                onFirstCorrect={() => incrementScore()}
+                                onCorrect={onCorrect}
+                                onRecordAttempt={onRecordAttempt}
+                                incrementScore={incrementScore}
                             />
                         ) : (
                             <QuestionTF 
                                 data={question}
-                                onCorrect={() => {
-                                    onCorrect();
-                                }}
-                                onFirstCorrect={() => incrementScore()}
+                                onCorrect={onCorrect}
+                                onRecordAttempt={onRecordAttempt}
+                                incrementScore={incrementScore}
                             />
                         )}
                     </div>
@@ -347,32 +471,35 @@
             );
         }
 
-        function QuestionABCD({ data, onCorrect, onFirstCorrect }) {
+        function QuestionABCD({ data, onCorrect, incrementScore, onRecordAttempt }) {
             const [selected, setSelected] = useState(null);
-            const [status, setStatus] = useState('unanswered'); // unanswered, correct, wrong
+            const [status, setStatus] = useState('unanswered'); 
             const [attempts, setAttempts] = useState(0);
 
             const handleCheck = () => {
                 if (selected === null) return;
                 
-                if (selected === data.correct) {
+                const isCorrect = selected === data.correct;
+                
+                // Record history on first attempt
+                if (attempts === 0) {
+                    onRecordAttempt(data.id, isCorrect, selected);
+                }
+
+                if (isCorrect) {
                     setStatus('correct');
-                    if (attempts === 0) onFirstCorrect();
+                    if (attempts === 0) incrementScore();
                 } else {
                     setStatus('wrong');
                     setAttempts(prev => prev + 1);
                 }
             };
 
-            const handleNext = () => {
-                onCorrect();
-            };
-
             return (
                 <div className="space-y-4">
                     <div className="grid gap-3">
                         {data.options.map((opt, idx) => {
-                            let baseClass = "w-full p-4 text-left border-2 rounded-xl transition flex items-center group ";
+                            let baseClass = "w-full p-3 md:p-4 text-left border-2 rounded-xl transition flex items-center group text-sm md:text-base ";
                             if (status === 'correct' && idx === data.correct) {
                                 baseClass += "border-green-500 bg-green-50 text-green-700 font-semibold correct-anim";
                             } else if (status === 'wrong' && idx === selected) {
@@ -390,14 +517,14 @@
                                     disabled={status === 'correct'}
                                     className={baseClass}
                                 >
-                                    <span className={`w-8 h-8 flex items-center justify-center rounded-full mr-3 text-sm font-bold border ${
+                                    <span className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-full mr-3 text-sm font-bold border ${
                                         selected === idx || (status === 'correct' && idx === data.correct) 
                                         ? 'bg-blue-600 text-white border-blue-600' 
                                         : 'bg-white text-gray-500 border-gray-300'
                                     }`}>
                                         {String.fromCharCode(65 + idx)}
                                     </span>
-                                    {opt}
+                                    <span>{opt}</span>
                                     {status === 'correct' && idx === data.correct && <i className="fas fa-check ml-auto text-green-600"></i>}
                                     {status === 'wrong' && idx === selected && <i className="fas fa-times ml-auto text-red-600"></i>}
                                 </button>
@@ -407,14 +534,14 @@
 
                     <div className="mt-6 flex flex-col items-center">
                         {status === 'wrong' && (
-                            <div className="text-red-500 mb-2 font-medium animate-bounce">
+                            <div className="text-red-500 mb-2 font-medium animate-bounce text-sm">
                                 <i className="fas fa-exclamation-circle mr-1"></i> Sai rồi, hãy thử lại!
                             </div>
                         )}
                         {status === 'correct' && (
-                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in">
+                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in text-sm md:text-base">
                                 <p className="font-bold mb-1"><i className="fas fa-check-circle mr-1"></i> Chính xác!</p>
-                                <p className="text-sm">{data.explain}</p>
+                                <p>{data.explain}</p>
                             </div>
                         )}
 
@@ -432,7 +559,7 @@
                             </button>
                         ) : (
                             <button 
-                                onClick={handleNext}
+                                onClick={onCorrect}
                                 className="w-full md:w-auto px-8 py-3 rounded-full font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg transform transition hover:scale-105"
                             >
                                 Câu Tiếp Theo <i className="fas fa-arrow-right ml-2"></i>
@@ -443,8 +570,8 @@
             );
         }
 
-        function QuestionTF({ data, onCorrect, onFirstCorrect }) {
-            const [answers, setAnswers] = useState([null, null, null, null]); // true/false/null
+        function QuestionTF({ data, onCorrect, incrementScore, onRecordAttempt }) {
+            const [answers, setAnswers] = useState([null, null, null, null]); 
             const [submitted, setSubmitted] = useState(false);
             const [isAllCorrect, setIsAllCorrect] = useState(false);
             const [attempts, setAttempts] = useState(0);
@@ -454,7 +581,7 @@
                 const newAns = [...answers];
                 newAns[idx] = val;
                 setAnswers(newAns);
-                setSubmitted(false); // Reset feedback when user changes answer
+                setSubmitted(false); 
             };
 
             const checkAnswers = () => {
@@ -463,11 +590,16 @@
                     if (answers[idx] === sq.ans) correctCount++;
                 });
 
+                // Record history on first attempt
+                if (attempts === 0) {
+                    onRecordAttempt(data.id, correctCount === 4, [...answers]);
+                }
+
                 setSubmitted(true);
                 
                 if (correctCount === 4) {
                     setIsAllCorrect(true);
-                    if (attempts === 0) onFirstCorrect();
+                    if (attempts === 0) incrementScore();
                 } else {
                     setAttempts(prev => prev + 1);
                 }
@@ -484,18 +616,18 @@
                             const isRowWrong = submitted && answers[idx] !== sq.ans;
                             
                             return (
-                                <div key={idx} className={`bg-white border rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isRowWrong ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
-                                    <div className="flex-1 text-gray-700 text-sm md:text-base">
-                                        <span className="font-bold mr-2">{String.fromCharCode(97 + idx)})</span>
+                                <div key={idx} className={`bg-white border rounded-lg p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 ${isRowWrong ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+                                    <div className="flex-1 text-gray-700 text-sm">
+                                        <span className="font-bold mr-2 text-blue-600">{String.fromCharCode(97 + idx)})</span>
                                         {sq.t}
                                     </div>
-                                    <div className="flex space-x-2 shrink-0 justify-end">
+                                    <div className="flex space-x-2 shrink-0 justify-end mt-2 md:mt-0">
                                         <button 
                                             onClick={() => toggleAnswer(idx, true)}
                                             disabled={isAllCorrect}
-                                            className={`px-3 py-1 rounded text-sm font-bold border transition ${
+                                            className={`flex-1 md:flex-none px-4 py-2 md:py-1 rounded text-sm font-bold border transition ${
                                                 answers[idx] === true 
-                                                ? 'bg-blue-600 text-white border-blue-600' 
+                                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
                                                 : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50'
                                             }`}
                                         >
@@ -504,29 +636,28 @@
                                         <button 
                                             onClick={() => toggleAnswer(idx, false)}
                                             disabled={isAllCorrect}
-                                            className={`px-3 py-1 rounded text-sm font-bold border transition ${
+                                            className={`flex-1 md:flex-none px-4 py-2 md:py-1 rounded text-sm font-bold border transition ${
                                                 answers[idx] === false 
-                                                ? 'bg-blue-600 text-white border-blue-600' 
+                                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
                                                 : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50'
                                             }`}
                                         >
                                             Sai
                                         </button>
                                     </div>
-                                    {isRowWrong && <div className="text-red-500 text-xs sm:hidden text-right"><i className="fas fa-times"></i></div>}
                                 </div>
                             );
                         })}
                     </div>
 
-                    <div className="mt-6 flex flex-col items-center">
+                    <div className="mt-6 flex flex-col items-center pb-4">
                          {submitted && !isAllCorrect && (
-                            <div className="text-red-500 mb-2 font-medium animate-bounce">
+                            <div className="text-red-500 mb-2 font-medium animate-bounce text-sm">
                                 <i className="fas fa-exclamation-triangle mr-1"></i> Có ý chưa đúng, hãy kiểm tra lại!
                             </div>
                         )}
                         {isAllCorrect && (
-                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in">
+                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in text-sm md:text-base">
                                 <p className="font-bold"><i className="fas fa-check-double mr-1"></i> Tuyệt vời! Bạn đã trả lời đúng tất cả các ý.</p>
                             </div>
                         )}
@@ -560,4 +691,4 @@
         root.render(<App />);
     </script>
 </body>
-</html>	
+</html>
