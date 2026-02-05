@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Lịch Sử 12 - Giữa Kì II</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .correct-anim {
+            animation: pulseGreen 0.5s;
+        }
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- DATA SOURCE ---
+        const rawDataABCD = [
+            { id: 1, type: 'abcd', q: "Trong những năm 1975 – 1985, Việt Nam có hoạt động đối ngoại nào sau đây?", options: ["Đẩy mạnh hợp tác toàn diện với Liên Xô.", "Kí Hiệp định Giơ-ne-vơ với Pháp.", "Thiết lập quan hệ ngoại giao với Triều Tiên.", "Gia nhập vào Tổ chức Thương mại Thế giới"], correct: 0, explain: "Giai đoạn 1975-1985, Việt Nam tăng cường quan hệ hợp tác toàn diện với Liên Xô và các nước XHCN." },
+            { id: 2, type: 'abcd', q: "Hoạt động nào sau đây của Việt Nam là biểu hiện phát triển quan hệ đối ngoại trong những năm 1975 – 1985?", options: ["Kí Hiệp định Pa-ri.", "Gia nhập Liên hợp quốc.", "Gia nhập ASEAN.", "Kí Hiệp định Giơ-ne-vơ."], correct: 1, explain: "Việt Nam gia nhập Liên hợp quốc (UN) năm 1977." },
+            { id: 3, type: 'abcd', q: "Năm 1995, Việt Nam đã bình thường hoá quan hệ ngoại giao với quốc gia nào sau đây?", options: ["Bỉ.", "Mĩ.", "Liên Xô.", "Trung Quốc."], correct: 1, explain: "Việt Nam bình thường hóa quan hệ ngoại giao với Mĩ năm 1995." },
+            { id: 4, type: 'abcd', q: "Năm 1977, Việt Nam có hoạt động đối ngoại nào sau đây?", options: ["Kí hiệp ước Pa-tơ-nốt.", "Gia nhập Liên hợp quốc.", "Đàm phán với Trung Hoa Dân quốc.", "Mở mặt trận ngoại giao chống Pháp"], correct: 1, explain: "Năm 1977, Việt Nam gia nhập Liên hợp quốc (thành viên thứ 149)." },
+            { id: 5, type: 'abcd', q: "Năm 1995, Việt Nam có hoạt động đối ngoại nào sau đây?", options: ["Bình thường hóa quan hệ với Pháp.", "Gia nhập tổ chức ASEAN.", "Đàm phán với thực dân Tây Ban Nha.", "Kí hiệp định đình chiến với Mĩ."], correct: 1, explain: "Năm 1995, Việt Nam gia nhập ASEAN." },
+            { id: 6, type: 'abcd', q: "Chính sách đối ngoại của Việt Nam trong thời kì Đổi mới có mục tiêu nào sau đây?", options: ["Gia nhập tổ chức Liên bang Đông Dương.", "Tranh thủ nguồn viện trợ lớn của châu Phi.", "Buộc thực dân Pháp phải trao trả độc lập.", "Tạo môi trường hòa bình cho phát triển"], correct: 3, explain: "Mục tiêu ngoại giao thời kỳ Đổi mới là tạo môi trường hòa bình, ổn định để phát triển." },
+            { id: 7, type: 'abcd', q: "Trong thời kỳ Đổi mới, Việt Nam tích cực, chủ động hội nhập khu vực và thế giới không nhằm mục đích nào sau đây?", options: ["Đảm bảo lợi ích quốc gia, dân tộc.", "Củng cố, nâng cao vị thế của đất nước.", "Giữ vững ổn định chính trị - xã hội.", "Làm suy yếu hệ thống tư bản chủ nghĩa."], correct: 3, explain: "Hội nhập quốc tế nhằm hợp tác phát triển, không nhằm mục đích làm suy yếu hệ thống TBCN." },
+            { id: 8, type: 'abcd', q: "Hoạt động đối ngoại của Việt Nam trong giai đoạn 1975 – 1985 có đặc điểm nào sau đây?", options: ["Đối ngoại nhằm bảo vệ và giữ vững độc lập chủ quyền Tổ quốc.", "Diễn ra trong bối cảnh quốc tế cuộc Chiến tranh lạnh đã chấm dứt.", "Ngoại giao hai miền nhằm phục vụ cho yêu cầu giải phóng dân tộc.", "Hoạt động đối ngoại gắn với Nhà nước Việt Nam Dân chủ Cộng hoà."], correct: 0, explain: "Giai đoạn này đối ngoại tập trung bảo vệ độc lập, chủ quyền và tình hữu nghị với các nước XHCN." },
+            { id: 9, type: 'abcd', q: "Hoạt động đối ngoại của Việt Nam trong giai đoạn 1975 – 1986 chưa được mở rộng và toàn diện là vì lý do nào sau đây?", options: ["Đối ngoại Đảng và Nhà nước được phát huy nhưng chưa có hoạt động đối ngoại nhân dân.", "Chưa bắt kịp xu thế chuyển từ đối đầu sang hoà hoãn và chạy đua kinh tế trên thế giới.", "Cơ cấu kinh tế chuyển dịch mạnh mẽ sang nền kinh tế thị trường.", "Cuộc cách mạng dân tộc dân chủ nhân dân chưa được hoàn thành."], correct: 1, explain: "Giai đoạn này ta bị bao vây cấm vận và chưa bắt kịp xu thế hòa hoãn của thế giới." },
+            { id: 10, type: 'abcd', q: "Việc Việt Nam gia nhập Liên hợp quốc năm 1977 có ý nghĩa như thế nào đối với quan hệ đối ngoại của đất nước?", options: ["Tránh đối đầu phát triển kinh tế với các nước.", "Khẳng định vị thế quốc tế, mở rộng hợp tác.", "Tăng cường tiềm lực về an ninh- quốc phòng.", "Tăng cường xuất khẩu lao động ra nước ngoài."], correct: 1, explain: "Gia nhập LHQ giúp khẳng định vị thế và mở rộng quan hệ quốc tế." },
+            { id: 11, type: 'abcd', q: "Năm 1925, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Sáng lập Hội Việt Nam cách mạng Thanh niên.", "Tuyên bố thành lập nước Cộng hòa Việt Nam.", "Triệu tập Hội nghị thành lập Đảng Cộng sản.", "Biên soạn và đọc bản Tuyên ngôn độc lập."], correct: 0, explain: "Tháng 6/1925, Nguyễn Ái Quốc thành lập Hội Việt Nam Cách mạng Thanh niên." },
+            { id: 12, type: 'abcd', q: "Năm 1930, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Sáng lập Đảng Cộng sản Việt Nam.", "Sáng lập Mặt trận Việt Minh.", "Tham gia sáng lập Đảng cộng sản Pháp.", "Gia nhập Quốc tế cộng sản."], correct: 0, explain: "Đầu năm 1930, Nguyễn Ái Quốc chủ trì Hội nghị thành lập Đảng Cộng sản Việt Nam." },
+            { id: 13, type: 'abcd', q: "Năm 1911, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Ra đi tìm đường cứu nước.", "Tham gia Quốc tế cộng sản.", "Sáng lập các hội cứu quốc.", "Lãnh đạo khởi nghĩa chống Pháp."], correct: 0, explain: "Ngày 5/6/1911, Nguyễn Tất Thành ra đi tìm đường cứu nước." },
+            { id: 14, type: 'abcd', q: "Năm 1911, Nguyễn Tất Thành có hoạt động nào sau đây?", options: ["Ra đi tìm đường cứu nước.", "Tham gia Quốc tế cộng sản.", "Sáng lập các hội cứu quốc.", "Lãnh đạo khởi nghĩa chống Pháp."], correct: 0, explain: "Ngày 5/6/1911, Nguyễn Tất Thành ra đi tìm đường cứu nước." },
+            { id: 15, type: 'abcd', q: "Năm 1920, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Lãnh đạo Tổng khởi nghĩa tháng Tám.", "Gia nhập tổ chức ASEAN.", "Tham gia sáng lập Đảng cộng sản Pháp.", "Sáng lập Mặt trận Liên Việt."], correct: 2, explain: "Tháng 12/1920, Người tham gia sáng lập Đảng Cộng sản Pháp." },
+            { id: 16, type: 'abcd', q: "Năm 1941, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Thành lập Hội thuộc địa.", "Sáng lập mặt trận Việt Minh.", "Đàm phán với quân Anh.", "Viết di chúc cho nhân dân."], correct: 1, explain: "Năm 1941, Người về nước và sáng lập Mặt trận Việt Minh." },
+            { id: 17, type: 'abcd', q: "Năm 1910, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Học tập tại trường Quốc Học Huế.", "Sáng lập Đảng Cộng sản Việt Nam.", "Dạy học tại trường Dục Thanh.", "Thành lập Mặt trận Việt Minh."], correct: 2, explain: "Năm 1910, Người dạy học tại trường Dục Thanh (Phan Thiết)." },
+            { id: 18, type: 'abcd', q: "Yếu tố nào sau đây ảnh hưởng đến cuộc đời và sự nghiệp của Hồ Chí Minh?", options: ["Cách mạng công nghiệp 4.0 bùng nổ.", "Xu thế hoà hoãn Đông – Tây xuất hiện.", "Đất nước bị mất độc lập.", "Chiến tranh lạnh chấm dứt."], correct: 2, explain: "Bối cảnh đất nước mất độc lập là yếu tố quan trọng thúc đẩy Người ra đi tìm đường cứu nước." },
+            { id: 19, type: 'abcd', q: "Tháng 12-1920, Nguyễn Ái Quốc đã trở thành một trong những người tham gia:", options: ["Sáng lập Quốc tế Cộng sản.", "Lãnh đạo Quốc tế cộng sản.", "Giải phóng dân tộc Pháp.", "Sáng lập Đảng cộng sản Pháp."], correct: 3, explain: "Tại Đại hội Tua (12/1920), Người tham gia sáng lập ĐCS Pháp." },
+            { id: 20, type: 'abcd', q: "Năm 1941, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Ra đi tìm đường giải phóng dân tộc.", "Thành lập Hội Liên hiệp thuộc địa.", "Chủ trì Hội nghị thành lập Đảng.", "Về nước, trực tiếp chỉ đạo cách mạng."], correct: 3, explain: "Sau 30 năm bôn ba, năm 1941 Người về nước trực tiếp lãnh đạo cách mạng." },
+            { id: 21, type: 'abcd', q: "Năm 1944, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Tổ chức hội nghị thành lập Đảng Cộng sản Việt Nam.", "Đưa nhân dân lên làm chủ nhà nước Dân chủ cộng hòa.", "Ra chỉ thị thành lập Việt Nam tuyên truyền giải phóng quân.", "Sáng lập Mặt trận dân tộc giải phóng miền Nam Việt Nam."], correct: 2, explain: "Tháng 12/1944, ra chỉ thị thành lập Đội VN Tuyên truyền Giải phóng quân." },
+            { id: 22, type: 'abcd', q: "Năm 1920, Nguyễn Ái Quốc sau khi đọc bản “Sơ thảo lần thứ nhất những luận cương vấn đề dân tộc và thuộc địa” của Lê nin đã:", options: ["Trở thành thủ lĩnh Quốc tế cộng sản.", "Sáng lập ngay Đảng Cộng sản Việt Nam.", "Thành lập Mặt trận Việt Minh.", "Tìm thấy đường lối cứu nước."], correct: 3, explain: "Đọc Luận cương của Lênin giúp Người tìm thấy con đường cứu nước (Cách mạng vô sản)." },
+            { id: 23, type: 'abcd', q: "Năm 1920, Nguyễn Ái Quốc có hoạt động nào sau đây?", options: ["Phát động toàn quốc kháng chiến chống Pháp.", "Kêu gọi nhân dân tham gia khởi nghĩa.", "Thành lập Mặt trận Tổ quốc Việt Nam.", "Tham gia sáng lập Đảng Cộng sản Pháp."], correct: 3, explain: "Sự kiện nổi bật năm 1920 là tham gia sáng lập ĐCS Pháp." },
+            { id: 24, type: 'abcd', q: "Trong những năm 1911-1920, Nguyễn Ái Quốc tham gia sáng lập tổ chức chính trị nào sau đây?", options: ["Đảng Lao động Việt Nam.", "Đảng Cộng sản Việt Nam.", "Đảng Cộng sản Pháp.", "Đảng Cộng sản Đông Dương."], correct: 2, explain: "Trong giai đoạn 1911-1920, tổ chức chính trị Người tham gia sáng lập là ĐCS Pháp." },
+            { id: 25, type: 'abcd', q: "Yêu cầu khách quan nào sau đây của lịch sử Việt Nam được Nguyễn Ái Quốc giải quyết thành công vào nửa đầu thế kỉ XX?", options: ["Khẳng định được con đường giành độc lập dân tộc.", "Ra đi để tìm con đường giải phóng dân tộc.", "Nhận thức được hạn chế của phong trào dân tộc.", "Kế tục con đường đấu tranh của các bậc tiền bối."], correct: 0, explain: "Người đã giải quyết được cuộc khủng hoảng về đường lối cứu nước (tìm ra con đường CMVS)." },
+            { id: 26, type: 'abcd', q: "Một trong những tổ chức cách mạng được Nguyễn Ái Quốc thành lập trong thời gian hoạt động ở nước ngoài là:", options: ["Hội Việt Nam cách mạng thanh niên (1925).", "Đông Dương Cộng sản liên đoàn (1929).", "Mặt trận Việt Nam Độc lập đồng minh (1941).", "Đội Việt Nam Tuyên truyền giải phóng quân (1944)."], correct: 0, explain: "Hội VN Cách mạng Thanh niên được thành lập tại Quảng Châu (Trung Quốc)." },
+            { id: 27, type: 'abcd', q: "Năm 1911, Nguyễn Tất Thành có hoạt động nào sau đây?", options: ["Chủ trì Hội nghị thành lập Đảng Cộng sản Việt Nam.", "Tham gia hoạt động trong Đảng Xã hội Pháp.", "Tham gia thành lập Hội liên hiệp thuộc địa.", "Rời Sài Gòn sang phương Tây tìm đường cứu nước."], correct: 3, explain: "Rời bến cảng Nhà Rồng sang phương Tây." },
+            { id: 28, type: 'abcd', q: "Trong những năm 20 của thế kỉ XX, lí luận giải phóng dân tộc mà Nguyễn Ái Quốc truyền bá không có ý nghĩa nào sau đây đối với cách mạng Việt Nam?", options: ["Là cơ sở cho sự trưởng thành trong đấu tranh của giai cấp công nhân.", "Là ánh sáng soi đường cho lớp thanh niên yêu nước đang đi tìm chân lí.", "Góp phần giúp cách mạng lựa chọn khuynh hướng cách mạng phù hợp.", "Thúc đẩy phong trào yêu nước phát triển, thiết lập được chế độ xã hội mới."], correct: 3, explain: "Thúc đẩy phong trào nhưng chưa thiết lập được chế độ xã hội mới ngay trong những năm 20." },
+            { id: 29, type: 'abcd', q: "Nội dung nào sau đây là điểm sáng tạo của Nguyễn Ái Quốc trong quá trình vận động thành lập Đảng Cộng sản Việt Nam (1921-1930)?", options: ["Giác ngộ công nhân qua vai trò của của lực lượng cách tiền bối.", "Lựa chọn con đường cứu nước đúng đắn - cách mạng vô sản.", "Thành lập lực lượng vũ trang nhân dân gắn liền với hoạt động đối ngoại.", "Xây dựng căn cứ địa cách mạng đi đôi với phát triển chiến tranh nhân dân."], correct: 1, explain: "Điểm sáng tạo và cốt lõi là lựa chọn con đường Cách mạng vô sản phù hợp thực tiễn." },
+            { id: 30, type: 'abcd', q: "Nhận xét nào sau đây đúng về cống hiến của Hồ Chí Minh trong thời kì 1945-1954?", options: ["Lãnh đạo Đảng, Chính phủ, nhân dân thực hiện những yêu cầu khách quan của lịch sử.", "Chỉ đạo nhân dân thực hiện đồng thời cách mạng dân tộc và cách mạng xã hội chủ nghĩa.", "Kịp thời thay đổi chế độ xã hội đảm bảo phù hợp với những biến chuyển của thế giới.", "Khơi nguồn và lãnh đạo cuộc cách mạng dân tộc dân chủ nhân dân trong thời đại mới."], correct: 3, explain: "Khơi nguồn (1945) và lãnh đạo cuộc kháng chiến chống Pháp (đến 1954)." }
+        ];
+
+        const rawDataTF = [
+            {
+                id: 31, type: 'tf', 
+                q: "Đọc đoạn tư liệu sau đây: \"Tháng 1/1946, Chủ tịch Hồ Chí Minh nhân danh Chính phủ nước Việt Nam Dân chủ Cộng hòa đã gửi thư đến Chủ tịch Đại hội đồng Liên Hợp Quốc bày tỏ nguyện vọng Việt Nam gia nhập Liên Hợp Quốc...\"",
+                subQuestions: [
+                    { t: "Việc gia nhập Liên hợp quốc là mốc đánh dấu bước ngoặt trong hoạt động ngoại giao đa phương của Việt Nam.", ans: true },
+                    { t: "Từ đây Việt Nam đã trở thành một thành viên của Hội đồng Bảo an của Liên Hợp Quốc.", ans: false },
+                    { t: "Ngay sau khi có nguyện vọng, Việt Nam đã được chấp nhận trở thành thành viên thứ 149 của Liên hợp quốc.", ans: false },
+                    { t: "Quan hệ Việt Nam và Liên hợp quốc là cơ sở quyết định để nước ta hội nhập quốc tế.", ans: false }
+                ]
+            },
+            {
+                id: 32, type: 'tf',
+                q: "Cho đoạn tư liệu về Đại hội VI (12/1986) đến Đại hội VII (7/1991): \"Việt Nam muốn là bạn của tất cả các nước...\"",
+                subQuestions: [
+                    { t: "Việt Nam đề ra chủ trương “muốn là bạn của tất cả các nước trong cộng đồng thể giới” trong bối cảnh Trật tự hai cực I-an-ta sụp đổ hoàn toàn.", ans: true },
+                    { t: "Nguyên tắc hòa bình, hữu nghị, bình đẳng và hợp tác trong chủ trương đối ngoại của Việt Nam được bắt đầu đề ra từ Đại hội lần thứ VI của Đảng.", ans: true },
+                    { t: "Việc quân đội Việt Nam rút khỏi Campuchia là một bước quan trọng trong việc giải quyết các vướng mắc trong quan hệ đối ngoại.", ans: true },
+                    { t: "Việc gia nhập ASEAN là cơ sở để Việt Nam bình thường hóa quan hệ với Mỹ, Trung Quốc và EU.", ans: true }
+                ]
+            },
+            {
+                id: 33, type: 'tf',
+                q: "Đọc đoạn tư liệu về Nghị quyết 24 (9/1975): \"Tích cực tranh thủ điều kiện quốc tế thuận lợi đề nhanh chóng xây dựng cơ sở vật chất kĩ thuật của chủ nghĩa xã hội...\"",
+                subQuestions: [
+                    { t: "Trong giai đoạn 1975-1985, Việt Nam đã tích cực củng cố quốc phòng an ninh không để diễn ra chiến tranh trên lãnh thổ đất nước.", ans: false },
+                    { t: "Bài học kinh nghiệm cho Việt Nam trong hoạt động đối ngoại là phải tích cực, chủ động hội nhập quốc tế để nâng cao vị thế.", ans: true },
+                    { t: "Đoạn tư liệu trên đề cập đến hoạt động đối ngoại của Việt Nam sau thắng lợi của cuộc kháng chiến chống Mỹ (tháng 4-1975).", ans: true },
+                    { t: "Hoạt động đối ngoại của Việt Nam trong giai đoạn 1975-1985 đã bảo vệ vững chắc nền hòa bình Đông Nam Á và thế giới.", ans: false }
+                ]
+            },
+            {
+                id: 34, type: 'tf',
+                q: "Đọc đoạn tư liệu về Đổi Mới: \"Điều đó càng chứng tỏ đường lối đổi mới đúng đắn của Đảng và Nhà nước ta hơn 20 năm qua...\"",
+                subQuestions: [
+                    { t: "Sự thay đổi toàn diện của Việt Nam sau năm 1986 chủ yếu là do Đảng đã đề ra đường lối đúng đắn trong cuộc cách mạng vô sản.", ans: false },
+                    { t: "Do thực hiện đường lối đối ngoại độc lập với đường lối đổi mới nên Việt Nam đã mở rộng, đa dạng hóa, đa phương hóa các quan hệ quốc tế.", ans: false },
+                    { t: "So với trước năm 1986, đường lối đối ngoại của Việt Nam trong thời kỳ đổi mới có điểm khác là chú trọng nguyên tắc độc lập, tự chủ và hợp tác với các nước vì lợi ích quốc gia.", ans: true },
+                    { t: "Trong công cuộc đổi mới, việc thực hiện kết hợp đa dạng hóa với xác lập và củng cố quan hệ với các đối tác đã giúp Việt Nam tạo được thế đối ngoại cân bằng, vững chắc và ổn định.", ans: true }
+                ]
+            },
+            {
+                id: 35, type: 'tf',
+                q: "Cho đoạn tư liệu về năm 1911: \"Ngày 5-6-1911, trên con tàu Admiral Latouche-Tréville, từ cảng Sài Gòn, Nguyễn Tất Thành đã rời Tổ quốc...\"",
+                subQuestions: [
+                    { t: "Năm 1911, Nguyễn Ái Quốc bắt đầu thực hiện quá trình ra đi tìm đường cứu nước giải phóng đồng bào.", ans: true },
+                    { t: "Điểm tương đồng trong hoạt động cứu nước của Nguyễn Ái Quốc với các bậc tiền bối đi trước đều là nhận thức được hạn chế của khuynh hướng tư sản.", ans: false },
+                    { t: "Quá trình chuyển biến tư tưởng của Nguyễn Ái Quốc là: từ chủ nghĩa yêu nước đến với chủ nghĩa Mác – Lê nin.", ans: true },
+                    { t: "Nguyễn Ái Quốc đã tiến hành đồng thời việc xây dựng hệ thống lý luận giải phóng dân tộc với việc chuẩn bị điều kiện cho sự thành lập các tổ chức Đảng Cộng sản ở Việt Nam.", ans: true }
+                ]
+            },
+            {
+                id: 36, type: 'tf',
+                q: "Cho thông tin về giai đoạn 1917-1925: Nguyễn Ái Quốc tham gia Đảng Xã hội Pháp, thành lập Hội Liên hiệp các dân tộc bị áp bức...",
+                subQuestions: [
+                    { t: "Bảng thông tin trên đề cập đến hoạt động đối ngoại của Nguyễn Ái Quốc trong những năm 20 của thế kỉ XX.", ans: true },
+                    { t: "Nguyễn Ái Quốc đã đứng trên lập trường của chiến sĩ cộng sản khi tham gia hoạt động trong Đảng Xã hội Pháp.", ans: false },
+                    { t: "Hoạt động đối ngoại của Nguyễn Ái Quốc 20 năm đầu thế kỉ XX thể hiện tinh thần yêu nước, góp phần xác lập khuynh hướng cách mạng mới ở Việt Nam.", ans: true },
+                    { t: "Những hoạt động đối ngoại Phan Bội Châu, Phan Châu Trinh và Nguyễn Ái Quốc đều hướng đến mục tiêu cuối cùng là giành độc lập cho dân tộc Việt Nam.", ans: true }
+                ]
+            },
+            {
+                id: 37, type: 'tf',
+                q: "Cho bảng niên biểu: 1918-1920 (Đảng XH Pháp), 1920 (Sáng lập ĐCS Pháp), 1921 (Hội Liên hiệp thuộc địa), 1923 (Liên Xô)...",
+                subQuestions: [
+                    { t: "Nguyễn Ái Quốc đã chuẩn bị về tư tưởng, chính trị và tổ chức cho sự ra đời của Đảng Cộng sản Việt Nam.", ans: true },
+                    { t: "Nguyễn Ái Quốc đã chính thức xác lập và củng cố mối quan hệ giữa cách mạng Việt Nam với cách mạng thế giới.", ans: true },
+                    { t: "Trong quá trình hoạt động cách mạng, Nguyễn Ái Quốc đã trở thành người chiến sĩ cộng sản đầu tiên của Việt Nam.", ans: true },
+                    { t: "Hoạt động đối ngoại của Nguyễn Ái Quốc đã đưa cách mạng Việt Nam trở thành phân bộ độc lập, trực thuộc Quốc tế Cộng sản.", ans: false }
+                ]
+            },
+            {
+                id: 38, type: 'tf',
+                q: "Đọc đoạn tư liệu về hành trình cứu nước: \"Người quyết định tìm một hướng đi mới, chưa ai làm, đó là sang phương Tây, vào tận “sào huyệt của kẻ thù”...\"",
+                subQuestions: [
+                    { t: "Nguyễn Ái Quốc ra đi tìm đường cứu nước khi Việt Nam vừa mới bị thực dân Pháp xâm lược.", ans: false },
+                    { t: "Động lực lớn nhất đưa Nguyễn Ái Quốc đến với Chủ nghĩa Mác-Lênin là lòng yêu nước.", ans: true },
+                    { t: "So với thế hệ tiền nhân, Nguyễn Ái Quốc có điểm khác biệt là tìm cách để lật đổ kẻ thù xâm lược.", ans: false },
+                    { t: "Một trong những điểm sáng tạo của Nguyễn Ái Quốc là đi đến sào huyệt của chủ nghĩa đế quốc để tìm cách đánh đổ chúng.", ans: true }
+                ]
+            }
+        ];
+
+        // Combine and Shuffle
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- COMPONENTS ---
+
+        function App() {
+            const [gameState, setGameState] = useState('start'); // start, playing, result
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+
+            const startQuiz = () => {
+                const combined = [...rawDataABCD, ...rawDataTF];
+                setQuestions(shuffleArray(combined));
+                setCurrentIndex(0);
+                setScore(0);
+                setGameState('playing');
+            };
+
+            const handleRestart = () => {
+                startQuiz();
+            };
+
+            const handleFinish = () => {
+                setGameState('result');
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4">
+                    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col">
+                        
+                        {/* Header */}
+                        <div className="bg-blue-600 p-4 text-white flex justify-between items-center">
+                            <h1 className="font-bold text-lg md:text-xl"><i className="fas fa-history mr-2"></i> Lịch Sử 12 - Giữa Kì 2</h1>
+                            {gameState === 'playing' && (
+                                <span className="text-sm bg-blue-700 px-3 py-1 rounded-full">
+                                    Câu {currentIndex + 1}/{questions.length}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Content Body */}
+                        <div className="flex-1 p-6 flex flex-col">
+                            {gameState === 'start' && <StartScreen onStart={startQuiz} />}
+                            {gameState === 'playing' && (
+                                <QuizGame 
+                                    question={questions[currentIndex]} 
+                                    totalQuestions={questions.length}
+                                    onCorrect={() => {
+                                        if (currentIndex < questions.length - 1) {
+                                            setCurrentIndex(prev => prev + 1);
+                                        } else {
+                                            handleFinish();
+                                        }
+                                    }}
+                                    incrementScore={() => setScore(prev => prev + 1)}
+                                />
+                            )}
+                            {gameState === 'result' && (
+                                <ResultScreen 
+                                    score={score} 
+                                    total={questions.length} 
+                                    onRestart={handleRestart} 
+                                />
+                            )}
+                        </div>
+                    </div>
+                    <footer className="mt-4 text-gray-500 text-xs text-center">
+                        © 2026 History Quiz App. Designed for Student Success.
+                    </footer>
+                </div>
+            );
+        }
+
+        function StartScreen({ onStart }) {
+            return (
+                <div className="flex flex-col items-center justify-center h-full text-center space-y-6 fade-in">
+                    <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-4xl mb-4">
+                        <i className="fas fa-book-open"></i>
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-800">Sẵn Sàng Ôn Tập?</h2>
+                    <p className="text-gray-600 max-w-md">
+                        Bộ câu hỏi bao gồm trắc nghiệm ABCD và Đúng/Sai.
+                        Bạn cần trả lời đúng để chuyển sang câu tiếp theo.
+                        Thứ tự câu hỏi sẽ được đảo ngẫu nhiên mỗi lần thi.
+                    </p>
+                    <button 
+                        onClick={onStart}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95"
+                    >
+                        Bắt Đầu Làm Bài
+                    </button>
+                </div>
+            );
+        }
+
+        function ResultScreen({ score, total, onRestart }) {
+            const percentage = Math.round((score / total) * 100);
+            let message = "";
+            let color = "";
+            
+            if (percentage >= 90) { message = "Xuất Sắc!"; color = "text-green-600"; }
+            else if (percentage >= 70) { message = "Làm Tốt Lắm!"; color = "text-blue-600"; }
+            else if (percentage >= 50) { message = "Đạt Yêu Cầu"; color = "text-yellow-600"; }
+            else { message = "Cần Cố Gắng Hơn"; color = "text-red-600"; }
+
+            return (
+                <div className="flex flex-col items-center justify-center h-full text-center space-y-6 fade-in">
+                    <h2 className={`text-3xl font-bold ${color}`}>{message}</h2>
+                    
+                    <div className="relative w-40 h-40">
+                        <svg className="w-full h-full" viewBox="0 0 36 36">
+                            <path
+                                className="text-gray-200"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                            />
+                            <path
+                                className={`${percentage >= 50 ? 'text-blue-500' : 'text-red-500'}`}
+                                strokeDasharray={`${percentage}, 100`}
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                            />
+                        </svg>
+                        <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center text-gray-700">
+                            <span className="text-3xl font-bold">{score}/{total}</span>
+                            <span className="text-xs">Đúng lần đầu</span>
+                        </div>
+                    </div>
+
+                    <p className="text-gray-600">
+                        Bạn đã hoàn thành bài kiểm tra. Hãy ôn lại những phần chưa vững nhé!
+                    </p>
+
+                    <button 
+                        onClick={onRestart}
+                        className="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition"
+                    >
+                        Làm Lại
+                    </button>
+                </div>
+            );
+        }
+
+        function QuizGame({ question, totalQuestions, onCorrect, incrementScore }) {
+            // Reset state when question changes
+            // Using a key on the component in the parent would be cleaner, but this works
+            return (
+                <div key={question.id} className="fade-in flex flex-col h-full">
+                    <div className="mb-4">
+                        <span className="inline-block px-3 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-md mb-2">
+                            {question.type === 'abcd' ? 'Trắc Nghiệm' : 'Đúng / Sai'}
+                        </span>
+                        <h3 className="text-lg md:text-xl font-medium text-gray-800 leading-relaxed">
+                            {question.q}
+                        </h3>
+                    </div>
+
+                    <div className="flex-1">
+                        {question.type === 'abcd' ? (
+                            <QuestionABCD 
+                                data={question} 
+                                onCorrect={() => {
+                                    onCorrect();
+                                }}
+                                onFirstCorrect={() => incrementScore()}
+                            />
+                        ) : (
+                            <QuestionTF 
+                                data={question}
+                                onCorrect={() => {
+                                    onCorrect();
+                                }}
+                                onFirstCorrect={() => incrementScore()}
+                            />
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function QuestionABCD({ data, onCorrect, onFirstCorrect }) {
+            const [selected, setSelected] = useState(null);
+            const [status, setStatus] = useState('unanswered'); // unanswered, correct, wrong
+            const [attempts, setAttempts] = useState(0);
+
+            const handleCheck = () => {
+                if (selected === null) return;
+                
+                if (selected === data.correct) {
+                    setStatus('correct');
+                    if (attempts === 0) onFirstCorrect();
+                } else {
+                    setStatus('wrong');
+                    setAttempts(prev => prev + 1);
+                }
+            };
+
+            const handleNext = () => {
+                onCorrect();
+            };
+
+            return (
+                <div className="space-y-4">
+                    <div className="grid gap-3">
+                        {data.options.map((opt, idx) => {
+                            let baseClass = "w-full p-4 text-left border-2 rounded-xl transition flex items-center group ";
+                            if (status === 'correct' && idx === data.correct) {
+                                baseClass += "border-green-500 bg-green-50 text-green-700 font-semibold correct-anim";
+                            } else if (status === 'wrong' && idx === selected) {
+                                baseClass += "border-red-300 bg-red-50 text-red-700";
+                            } else if (selected === idx && status !== 'correct') {
+                                baseClass += "border-blue-500 bg-blue-50 text-blue-700";
+                            } else {
+                                baseClass += "border-gray-200 hover:border-blue-300 hover:bg-gray-50 text-gray-600";
+                            }
+
+                            return (
+                                <button 
+                                    key={idx} 
+                                    onClick={() => status !== 'correct' && setSelected(idx)}
+                                    disabled={status === 'correct'}
+                                    className={baseClass}
+                                >
+                                    <span className={`w-8 h-8 flex items-center justify-center rounded-full mr-3 text-sm font-bold border ${
+                                        selected === idx || (status === 'correct' && idx === data.correct) 
+                                        ? 'bg-blue-600 text-white border-blue-600' 
+                                        : 'bg-white text-gray-500 border-gray-300'
+                                    }`}>
+                                        {String.fromCharCode(65 + idx)}
+                                    </span>
+                                    {opt}
+                                    {status === 'correct' && idx === data.correct && <i className="fas fa-check ml-auto text-green-600"></i>}
+                                    {status === 'wrong' && idx === selected && <i className="fas fa-times ml-auto text-red-600"></i>}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="mt-6 flex flex-col items-center">
+                        {status === 'wrong' && (
+                            <div className="text-red-500 mb-2 font-medium animate-bounce">
+                                <i className="fas fa-exclamation-circle mr-1"></i> Sai rồi, hãy thử lại!
+                            </div>
+                        )}
+                        {status === 'correct' && (
+                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in">
+                                <p className="font-bold mb-1"><i className="fas fa-check-circle mr-1"></i> Chính xác!</p>
+                                <p className="text-sm">{data.explain}</p>
+                            </div>
+                        )}
+
+                        {status !== 'correct' ? (
+                            <button 
+                                onClick={handleCheck}
+                                disabled={selected === null}
+                                className={`w-full md:w-auto px-8 py-3 rounded-full font-bold text-white transition shadow-md ${
+                                    selected !== null 
+                                    ? 'bg-blue-600 hover:bg-blue-700' 
+                                    : 'bg-gray-300 cursor-not-allowed'
+                                }`}
+                            >
+                                Kiểm Tra
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={handleNext}
+                                className="w-full md:w-auto px-8 py-3 rounded-full font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg transform transition hover:scale-105"
+                            >
+                                Câu Tiếp Theo <i className="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function QuestionTF({ data, onCorrect, onFirstCorrect }) {
+            const [answers, setAnswers] = useState([null, null, null, null]); // true/false/null
+            const [submitted, setSubmitted] = useState(false);
+            const [isAllCorrect, setIsAllCorrect] = useState(false);
+            const [attempts, setAttempts] = useState(0);
+
+            const toggleAnswer = (idx, val) => {
+                if (isAllCorrect) return;
+                const newAns = [...answers];
+                newAns[idx] = val;
+                setAnswers(newAns);
+                setSubmitted(false); // Reset feedback when user changes answer
+            };
+
+            const checkAnswers = () => {
+                let correctCount = 0;
+                data.subQuestions.forEach((sq, idx) => {
+                    if (answers[idx] === sq.ans) correctCount++;
+                });
+
+                setSubmitted(true);
+                
+                if (correctCount === 4) {
+                    setIsAllCorrect(true);
+                    if (attempts === 0) onFirstCorrect();
+                } else {
+                    setAttempts(prev => prev + 1);
+                }
+            };
+
+            const isFilled = answers.every(a => a !== null);
+
+            return (
+                <div className="space-y-4">
+                    <p className="text-sm text-gray-500 italic mb-2">Chọn Đúng hoặc Sai cho mỗi ý:</p>
+                    <div className="space-y-3">
+                        {data.subQuestions.map((sq, idx) => {
+                            const isRowCorrect = submitted && answers[idx] === sq.ans;
+                            const isRowWrong = submitted && answers[idx] !== sq.ans;
+                            
+                            return (
+                                <div key={idx} className={`bg-white border rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isRowWrong ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+                                    <div className="flex-1 text-gray-700 text-sm md:text-base">
+                                        <span className="font-bold mr-2">{String.fromCharCode(97 + idx)})</span>
+                                        {sq.t}
+                                    </div>
+                                    <div className="flex space-x-2 shrink-0 justify-end">
+                                        <button 
+                                            onClick={() => toggleAnswer(idx, true)}
+                                            disabled={isAllCorrect}
+                                            className={`px-3 py-1 rounded text-sm font-bold border transition ${
+                                                answers[idx] === true 
+                                                ? 'bg-blue-600 text-white border-blue-600' 
+                                                : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            Đúng
+                                        </button>
+                                        <button 
+                                            onClick={() => toggleAnswer(idx, false)}
+                                            disabled={isAllCorrect}
+                                            className={`px-3 py-1 rounded text-sm font-bold border transition ${
+                                                answers[idx] === false 
+                                                ? 'bg-blue-600 text-white border-blue-600' 
+                                                : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            Sai
+                                        </button>
+                                    </div>
+                                    {isRowWrong && <div className="text-red-500 text-xs sm:hidden text-right"><i className="fas fa-times"></i></div>}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="mt-6 flex flex-col items-center">
+                         {submitted && !isAllCorrect && (
+                            <div className="text-red-500 mb-2 font-medium animate-bounce">
+                                <i className="fas fa-exclamation-triangle mr-1"></i> Có ý chưa đúng, hãy kiểm tra lại!
+                            </div>
+                        )}
+                        {isAllCorrect && (
+                            <div className="text-green-600 mb-4 bg-green-50 p-3 rounded-lg border border-green-200 w-full text-center fade-in">
+                                <p className="font-bold"><i className="fas fa-check-double mr-1"></i> Tuyệt vời! Bạn đã trả lời đúng tất cả các ý.</p>
+                            </div>
+                        )}
+
+                        {!isAllCorrect ? (
+                            <button 
+                                onClick={checkAnswers}
+                                disabled={!isFilled}
+                                className={`w-full md:w-auto px-8 py-3 rounded-full font-bold text-white transition shadow-md ${
+                                    isFilled 
+                                    ? 'bg-blue-600 hover:bg-blue-700' 
+                                    : 'bg-gray-300 cursor-not-allowed'
+                                }`}
+                            >
+                                Kiểm Tra
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={onCorrect}
+                                className="w-full md:w-auto px-8 py-3 rounded-full font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg transform transition hover:scale-105"
+                            >
+                                Câu Tiếp Theo <i className="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>	
